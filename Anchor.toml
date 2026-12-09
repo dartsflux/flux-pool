@@ -8,10 +8,10 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-flux_pool = "CMy8ZTW8UrhjhmvhenvNork4nUDFjY3S7MgaUBNcwfFc"
+flux_pool = "8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee"
 
 [programs.testnet]
-flux_pool = "CMy8ZTW8UrhjhmvhenvNork4nUDFjY3S7MgaUBNcwfFc"
+flux_pool = "8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee"
 
 [programs.mainnet]
 flux_pool = "8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee"

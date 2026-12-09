@@ -8,7 +8,8 @@ fixed when the pool is created. DartsFlux uses it for two things:
 - **Staked challenges**: a pool with exactly two entrants and one prize place (100 percent),
   so the winner takes both stakes.
 
-Status: deployed on Solana testnet (2026-12-03) and exercised there end to end. Not on mainnet, not audited.
+Status: deployed on Solana mainnet (2026-12-09) from a verifiable build, and on testnet, where it
+was exercised end to end. Not audited.
 
 ## Trust model, in plain words
 
@@ -140,11 +141,17 @@ under 25 000).
 
 ## Program id
 
-`CMy8ZTW8UrhjhmvhenvNork4nUDFjY3S7MgaUBNcwfFc` on Solana testnet. Its keypair is in `target/deploy/`
-and is not committed: keep a copy, since upgrading the program at this address needs it only for
-the first deployment, and the upgrade authority after that. The testnet upgrade authority is the
-operator's fee wallet. Mainnet gets its own program keypair and an upgrade authority that is never
-on a server.
+`8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee` on Solana mainnet and on testnet: the same build at
+the same address on both. Its keypair is in `target/deploy/` and is not committed; it was needed
+only for the first deployment, and the upgrade authority decides everything after that.
+
+| Cluster | Upgrade authority |
+|---|---|
+| mainnet | `3jn5bnNdApopFpbKtooEhHziPJf8k6zyD5EQbeT3DxLv`, a wallet that is never on a server |
+| testnet | `GAVnpLm3uKjFyw2mpvxNA7quAm6GCu8Xsrs3KXkWFZ5K`, the operator's testnet fee wallet |
+
+An earlier build ran on testnet at `CMy8ZTW8UrhjhmvhenvNork4nUDFjY3S7MgaUBNcwfFc` from 2026-12-03;
+it is no longer used.
 
 Public RPC endpoints may refuse or throttle the burst of requests `solana program deploy` makes.
 `scripts/upload-buffer.mjs` writes an existing upload buffer at a steady rate; the CLI deploy with
@@ -161,5 +168,29 @@ Public RPC endpoints may refuse or throttle the burst of requests `solana progra
 
 ## Verifiable build
 
-Planned with `solana-verify build` and `anchor deploy --verifiable` once the repository is
-public; not set up yet.
+The program on mainnet was built in Docker from commit
+`dca2071cfb4cbac28f1baacae7ef1f9524728de8` of this repository, and the build is reproducible: the
+executable hash is `0901067726532ff21ff755013a54a42f5d3e11e8a755e05d448ab3843c5d4399`. The
+verification record is on chain, signed by the upgrade authority.
+
+To check it yourself (Docker and `solana-verify` 0.6.1; on an ARM machine set
+`DOCKER_DEFAULT_PLATFORM=linux/amd64` first):
+
+```sh
+solana-verify verify-from-repo https://github.com/dartsflux/flux-pool \
+  --program-id 8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee \
+  --commit-hash dca2071cfb4cbac28f1baacae7ef1f9524728de8 \
+  --library-name flux_pool \
+  --base-image quay.io/ottersec/anchor:v1.2.2 \
+  --arch v3 \
+  --cargo-build-sbf-args="--tools-version v1.57" \
+  -u <a mainnet RPC URL>
+```
+
+Answer no when it offers to upload: only the upgrade authority's record counts.
+
+How it was built and deployed: `anchor build --verifiable`, then
+`anchor deploy --verifiable --security-metadata`, which also published the IDL and
+`security.json` on chain. `anchor verify` of anchor-cli 1.2.2 does not work with `solana-verify`
+0.6.1 (it passes a flag that version does not have), hence the direct command above.
+`scripts/deploy.sh` builds without Docker and is for test clusters.
