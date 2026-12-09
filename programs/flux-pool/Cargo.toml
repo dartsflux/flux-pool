@@ -1,0 +1,42 @@
+[package]
+name = "flux-pool"
+version = "0.1.0"
+description = "USDC escrow pool for competition entry fees and two-player challenges"
+license = "Apache-2.0"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "flux_pool"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+
+[dependencies]
+anchor-lang = "=1.2.2"
+anchor-spl = { version = "=1.2.2", default-features = false, features = ["solana-v3", "token", "token_2022"] }
+
+[dev-dependencies]
+# Exact pins; Cargo.lock pins the rest of LiteSVM's Rust-1.89-compatible graph.
+litesvm = "=0.15.0"
+solana-account = "=4.3.1"
+solana-clock = "=3.1.1"
+solana-instruction-error = "=2.5.0"
+solana-keypair = "=3.1.2"
+solana-message = "=4.3.0"
+solana-signer = "=3.0.1"
+solana-transaction = "=4.1.5"
+solana-transaction-error = "=3.4.0"
+
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

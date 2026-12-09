@@ -1,0 +1,15 @@
+.anchor
+.DS_Store
+target
+**/*.rs.bk
+node_modules
+test-ledger
+.yarn
+.surfpool
+
+# Keypairs never belong in the repository (the program keypair lives in target/deploy).
+*.json
+!idl/*.json
+!security.json
+!package.json
+keys/

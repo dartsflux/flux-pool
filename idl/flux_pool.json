@@ -1,0 +1,2460 @@
+{
+  "address": "8dVFT16qH8t31NPobfPGTRZHvjqVHc1eB2qHdRBpqNee",
+  "metadata": {
+    "name": "flux_pool",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "USDC escrow pool for competition entry fees and two-player challenges"
+  },
+  "instructions": [
+    {
+      "name": "begin_settlement",
+      "docs": [
+        "Posts the final standings as rank groups plus a hash of the full standings (authority)."
+      ],
+      "discriminator": [
+        124,
+        223,
+        80,
+        249,
+        19,
+        59,
+        26,
+        92
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "settlement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  108,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "standings_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "groups",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "RankGroupInput"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel_settlement",
+      "docs": [
+        "Withdraws a posting before any payment (guardian or authority); back to Locked."
+      ],
+      "discriminator": [
+        33,
+        241,
+        96,
+        62,
+        228,
+        178,
+        1,
+        120
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "The pool's guardian or its authority."
+          ],
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "settlement"
+          ]
+        },
+        {
+          "name": "settlement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  108,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "settlement"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_entry",
+      "docs": [
+        "Returns the rent of an unpaid entry once the pool is closed (anyone)."
+      ],
+      "discriminator": [
+        132,
+        26,
+        202,
+        145,
+        190,
+        37,
+        114,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone: the only effect is returning the entry's rent to whoever paid it."
+          ],
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_pool",
+      "docs": [
+        "Creates a pool and its vault. Every field is fixed from here on."
+      ],
+      "discriminator": [
+        233,
+        146,
+        209,
+        142,
+        207,
+        104,
+        64,
+        188
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the rent of the pool and the vault, and gets the vault's rent back at the end."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              },
+              {
+                "kind": "arg",
+                "path": "id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint",
+          "docs": [
+            "A classic SPL Token mint: `Account<Mint>` checks the owner is the classic Token program,",
+            "so a Token-2022 mint is refused here."
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u64"
+        },
+        {
+          "name": "params",
+          "type": {
+            "defined": {
+              "name": "CreatePoolParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "enter",
+      "docs": [
+        "Pays the entry fee into the vault. Signed by the entrant and the pool's authority."
+      ],
+      "discriminator": [
+        139,
+        49,
+        209,
+        114,
+        88,
+        91,
+        77,
+        134
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the entry account's rent and gets it back when the entry closes."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "docs": [
+            "The pool's authority co-signs every entry, so only entries it built exist."
+          ],
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "entrant",
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entrant"
+              }
+            ]
+          }
+        },
+        {
+          "name": "source",
+          "docs": [
+            "The entrant's token account the fee is paid from."
+          ],
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "finish_settlement",
+      "docs": [
+        "Organiser cut, remainder to first place, vault closed (authority)."
+      ],
+      "discriminator": [
+        48,
+        226,
+        18,
+        228,
+        245,
+        168,
+        36,
+        13
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "settlement"
+          ]
+        },
+        {
+          "name": "settlement",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  108,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "organiser_destination",
+          "docs": [
+            "Receives the organiser cut. Required only when the cut is above zero."
+          ],
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "first_place_destination",
+          "docs": [
+            "Must be the token account recorded when the first rank-1 entry was paid."
+          ],
+          "writable": true
+        },
+        {
+          "name": "pool_rent_payer",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "lock",
+      "docs": [
+        "Closes enter and withdraw for good (authority)."
+      ],
+      "discriminator": [
+        21,
+        19,
+        208,
+        43,
+        237,
+        62,
+        255,
+        87
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "pay",
+      "docs": [
+        "Pays one entry its group's share, after the payout delay (authority)."
+      ],
+      "discriminator": [
+        119,
+        18,
+        216,
+        65,
+        192,
+        117,
+        122,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "settlement",
+            "entry"
+          ]
+        },
+        {
+          "name": "settlement",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  108,
+                  101,
+                  109,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "group_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "refund_entry",
+      "docs": [
+        "The authority refunds one entry, any time before the standings are posted."
+      ],
+      "discriminator": [
+        214,
+        5,
+        136,
+        23,
+        253,
+        7,
+        230,
+        81
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund_voided",
+      "docs": [
+        "Anyone refunds one entry of a voided pool, to a token account of the entry's wallet."
+      ],
+      "discriminator": [
+        3,
+        110,
+        131,
+        202,
+        73,
+        182,
+        42,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone may refund entries of a voided pool; the money can only go to the entry's wallet."
+          ],
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entry.wallet",
+                "account": "Entry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "pool_rent_payer",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "void",
+      "docs": [
+        "Calls the pool off. Who may: see `handle_void`."
+      ],
+      "discriminator": [
+        55,
+        130,
+        74,
+        24,
+        235,
+        14,
+        16,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_rent_payer",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "The entrant takes their fee back, before the deadline and before the pool is locked."
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "entrant",
+          "signer": true
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.authority",
+                "account": "Pool"
+              },
+              {
+                "kind": "account",
+                "path": "pool.id",
+                "account": "Pool"
+              }
+            ]
+          },
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "entry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  110,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              },
+              {
+                "kind": "account",
+                "path": "entrant"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rent_payer",
+          "writable": true,
+          "relations": [
+            "entry"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Entry",
+      "discriminator": [
+        63,
+        18,
+        152,
+        113,
+        215,
+        246,
+        221,
+        250
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    },
+    {
+      "name": "Settlement",
+      "discriminator": [
+        55,
+        11,
+        219,
+        33,
+        36,
+        136,
+        40,
+        182
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Entered",
+      "discriminator": [
+        247,
+        164,
+        21,
+        222,
+        219,
+        178,
+        237,
+        160
+      ]
+    },
+    {
+      "name": "EntryClosed",
+      "discriminator": [
+        238,
+        38,
+        131,
+        252,
+        14,
+        222,
+        236,
+        36
+      ]
+    },
+    {
+      "name": "EntryPaid",
+      "discriminator": [
+        198,
+        186,
+        60,
+        56,
+        57,
+        90,
+        51,
+        170
+      ]
+    },
+    {
+      "name": "EntryRefunded",
+      "discriminator": [
+        34,
+        82,
+        130,
+        116,
+        93,
+        139,
+        188,
+        234
+      ]
+    },
+    {
+      "name": "PoolClosed",
+      "discriminator": [
+        106,
+        46,
+        29,
+        231,
+        42,
+        44,
+        73,
+        119
+      ]
+    },
+    {
+      "name": "PoolCreated",
+      "discriminator": [
+        202,
+        44,
+        41,
+        88,
+        104,
+        220,
+        157,
+        82
+      ]
+    },
+    {
+      "name": "PoolLocked",
+      "discriminator": [
+        222,
+        161,
+        104,
+        177,
+        64,
+        73,
+        79,
+        149
+      ]
+    },
+    {
+      "name": "PoolVoided",
+      "discriminator": [
+        22,
+        87,
+        67,
+        110,
+        164,
+        19,
+        157,
+        9
+      ]
+    },
+    {
+      "name": "SettlementBegun",
+      "discriminator": [
+        196,
+        162,
+        165,
+        197,
+        7,
+        238,
+        160,
+        204
+      ]
+    },
+    {
+      "name": "SettlementCancelled",
+      "discriminator": [
+        162,
+        168,
+        16,
+        159,
+        58,
+        70,
+        126,
+        203
+      ]
+    },
+    {
+      "name": "SettlementFinished",
+      "discriminator": [
+        141,
+        206,
+        51,
+        58,
+        203,
+        75,
+        43,
+        63
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "ZeroFee",
+      "msg": "Entry fee must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "BadPlaceCount",
+      "msg": "The prize table must have between 1 and 16 places"
+    },
+    {
+      "code": 6002,
+      "name": "SharesOverHundredPercent",
+      "msg": "Prize places plus organiser cut exceed 100 percent"
+    },
+    {
+      "code": 6003,
+      "name": "BadEntrantLimits",
+      "msg": "Minimum entrants must be at least 1 and no more than the maximum"
+    },
+    {
+      "code": 6004,
+      "name": "DeadlineNotInFuture",
+      "msg": "The registration deadline must be in the future"
+    },
+    {
+      "code": 6005,
+      "name": "SettleByBeforeDeadline",
+      "msg": "Settle-by must be after the registration deadline"
+    },
+    {
+      "code": 6006,
+      "name": "GuardianIsAuthority",
+      "msg": "The guardian must be a key other than the authority"
+    },
+    {
+      "code": 6007,
+      "name": "ZeroKey",
+      "msg": "A required wallet is the default (all-zero) key"
+    },
+    {
+      "code": 6008,
+      "name": "NotOpen",
+      "msg": "The pool does not accept entries in its current state"
+    },
+    {
+      "code": 6009,
+      "name": "DeadlinePassed",
+      "msg": "The registration deadline has passed"
+    },
+    {
+      "code": 6010,
+      "name": "PoolFull",
+      "msg": "The pool is full"
+    },
+    {
+      "code": 6011,
+      "name": "SettlementStarted",
+      "msg": "Settlement has begun; refunds are closed"
+    },
+    {
+      "code": 6012,
+      "name": "NotLocked",
+      "msg": "The pool is not locked"
+    },
+    {
+      "code": 6013,
+      "name": "BelowMinimum",
+      "msg": "Fewer entrants than the minimum"
+    },
+    {
+      "code": 6014,
+      "name": "VoidNotAllowed",
+      "msg": "The caller may not void this pool now"
+    },
+    {
+      "code": 6015,
+      "name": "NotVoided",
+      "msg": "The pool is not voided"
+    },
+    {
+      "code": 6016,
+      "name": "BadGroupCount",
+      "msg": "Rank groups must not be empty and at most 16"
+    },
+    {
+      "code": 6017,
+      "name": "NoFirstPlace",
+      "msg": "The first rank group must be rank 1"
+    },
+    {
+      "code": 6018,
+      "name": "GroupsNotContiguous",
+      "msg": "Rank groups must be contiguous and each hold at least one player"
+    },
+    {
+      "code": 6019,
+      "name": "GroupsExceedEntrants",
+      "msg": "Rank groups hold more players than there are entrants"
+    },
+    {
+      "code": 6020,
+      "name": "NotAuthorityOrGuardian",
+      "msg": "Only the authority or the guardian may do this"
+    },
+    {
+      "code": 6021,
+      "name": "NotPosted",
+      "msg": "Standings are not posted, or a payment has already been made"
+    },
+    {
+      "code": 6022,
+      "name": "NotSettling",
+      "msg": "The pool is not being settled"
+    },
+    {
+      "code": 6023,
+      "name": "PayoutDelayNotPassed",
+      "msg": "The payout delay has not passed"
+    },
+    {
+      "code": 6024,
+      "name": "BadGroupIndex",
+      "msg": "No such rank group"
+    },
+    {
+      "code": 6025,
+      "name": "GroupFull",
+      "msg": "Every player of this rank group has been paid"
+    },
+    {
+      "code": 6026,
+      "name": "PaymentsOutstanding",
+      "msg": "Payments are outstanding and settle-by has not passed"
+    },
+    {
+      "code": 6027,
+      "name": "FirstPlaceNotPaid",
+      "msg": "No first-place entry has been paid yet"
+    },
+    {
+      "code": 6028,
+      "name": "WrongFirstPlaceAccount",
+      "msg": "The destination is not the recorded first-place token account"
+    },
+    {
+      "code": 6029,
+      "name": "OrganiserAccountMissing",
+      "msg": "An organiser token account is required when the cut is above zero"
+    },
+    {
+      "code": 6030,
+      "name": "VaultShort",
+      "msg": "The vault holds less than the pot"
+    },
+    {
+      "code": 6031,
+      "name": "NotClosed",
+      "msg": "The pool is not closed"
+    },
+    {
+      "code": 6032,
+      "name": "AlreadyFinished",
+      "msg": "The pool is already voided or closed"
+    },
+    {
+      "code": 6033,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "CreatePoolParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "entry_fee",
+            "type": "u64"
+          },
+          {
+            "name": "place_bps",
+            "docs": [
+              "Share of the pot per place, in basis points, first place first. 1 to 16 places."
+            ],
+            "type": {
+              "vec": "u16"
+            }
+          },
+          {
+            "name": "cut_bps",
+            "type": "u16"
+          },
+          {
+            "name": "organiser",
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "settle_by",
+            "type": "i64"
+          },
+          {
+            "name": "payout_delay_secs",
+            "type": "u32"
+          },
+          {
+            "name": "min_entrants",
+            "type": "u32"
+          },
+          {
+            "name": "max_entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Entry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "docs": [
+              "The entrant's wallet. Every refund or prize goes to a token account it owns."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_payer",
+            "docs": [
+              "Paid this account's rent; receives it back when the entry closes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "Tokens paid in (always the pool's fee); exactly this comes back on a refund."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EntryClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EntryPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "group_index",
+            "type": "u8"
+          },
+          {
+            "name": "rank",
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EntryRefunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "reason",
+            "type": {
+              "defined": {
+                "name": "RefundReason"
+              }
+            }
+          },
+          {
+            "name": "entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "Signs enter, lock, refund_entry, begin/cancel settlement, pay, finish. Part of the address."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "guardian",
+            "docs": [
+              "Second key: may void the pool before settlement is posted, and cancel a posting."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "Token of the pool (classic SPL Token mint)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "organiser",
+            "docs": [
+              "Wallet whose token account receives the organiser cut."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_payer",
+            "docs": [
+              "Paid the pool and vault rent at create; receives the vault's rent when it closes."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "docs": [
+              "Caller-chosen id, part of the address."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "entry_fee",
+            "docs": [
+              "Entry fee in the token's smallest unit."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "place_count",
+            "docs": [
+              "Number of places used in `place_bps`."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "place_bps",
+            "docs": [
+              "Share of the pot per place, in basis points. Places beyond `place_count` are zero."
+            ],
+            "type": {
+              "array": [
+                "u16",
+                16
+              ]
+            }
+          },
+          {
+            "name": "cut_bps",
+            "docs": [
+              "Organiser cut in basis points of the pot."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "deadline",
+            "docs": [
+              "Unix time at which entering and withdrawing end."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "settle_by",
+            "docs": [
+              "Unix time after which anyone may void an unpaid pool, or finish with payments outstanding."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "payout_delay_secs",
+            "docs": [
+              "Seconds between posting the standings and the first allowed payment."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "min_entrants",
+            "type": "u32"
+          },
+          {
+            "name": "max_entrants",
+            "type": "u32"
+          },
+          {
+            "name": "entrants",
+            "docs": [
+              "Live entries (decremented by withdraw and refunds; fixed once settlement is posted)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "PoolStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "entry_fee",
+            "type": "u64"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "settle_by",
+            "type": "i64"
+          },
+          {
+            "name": "min_entrants",
+            "type": "u32"
+          },
+          {
+            "name": "max_entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolLocked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolStatus",
+      "docs": [
+        "Where a pool is in its life. See the README for the transitions."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Frozen"
+          },
+          {
+            "name": "Locked"
+          },
+          {
+            "name": "Posted"
+          },
+          {
+            "name": "Settling"
+          },
+          {
+            "name": "Voided"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolVoided",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          },
+          {
+            "name": "entrants",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RankGroup",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rank",
+            "type": "u32"
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          },
+          {
+            "name": "remaining",
+            "docs": [
+              "Players of this group not yet paid."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "per_head",
+            "docs": [
+              "What each player of the group receives."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RankGroupInput",
+      "docs": [
+        "A run of tied (or single) ranks: `count` players sharing places `rank ..= rank + count - 1`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rank",
+            "type": "u32"
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RefundReason",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Withdrawn"
+          },
+          {
+            "name": "ByAuthority"
+          },
+          {
+            "name": "Voided"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Settlement",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "standings_hash",
+            "docs": [
+              "Hash of the full final standings, computed off chain."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "posted_at",
+            "type": "i64"
+          },
+          {
+            "name": "pot",
+            "docs": [
+              "fee x entrants at the moment the standings were posted."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "cut",
+            "docs": [
+              "floor(pot x cut_bps / 10_000)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "group_count",
+            "type": "u8"
+          },
+          {
+            "name": "groups",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "RankGroup"
+                  }
+                },
+                16
+              ]
+            }
+          },
+          {
+            "name": "payments",
+            "type": "u32"
+          },
+          {
+            "name": "paid_total",
+            "type": "u64"
+          },
+          {
+            "name": "first_place_recipient",
+            "docs": [
+              "Token account that received the first rank-1 payment; gets the remainder at finish."
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SettlementBegun",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "standings_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "groups",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "RankGroupInput"
+                }
+              }
+            }
+          },
+          {
+            "name": "pot",
+            "type": "u64"
+          },
+          {
+            "name": "cut",
+            "type": "u64"
+          },
+          {
+            "name": "posted_at",
+            "type": "i64"
+          },
+          {
+            "name": "payable_from",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SettlementCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "by",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SettlementFinished",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "cut",
+            "type": "u64"
+          },
+          {
+            "name": "organiser_destination",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "remainder",
+            "type": "u64"
+          },
+          {
+            "name": "first_place_destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "all_paid",
+            "type": "bool"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "BPS_DENOMINATOR",
+      "docs": [
+        "Basis points in one whole (100 percent)."
+      ],
+      "type": "u16",
+      "value": "10000"
+    },
+    {
+      "name": "ENTRY_SEED",
+      "docs": [
+        "Seed of an entry: `[ENTRY_SEED, pool, entrant wallet]`."
+      ],
+      "type": "bytes",
+      "value": "[101, 110, 116, 114, 121]"
+    },
+    {
+      "name": "MAX_PLACES",
+      "docs": [
+        "Most prize places a pool's table may name, and most rank groups a settlement may post."
+      ],
+      "type": "u8",
+      "value": "16"
+    },
+    {
+      "name": "POOL_SEED",
+      "docs": [
+        "Seed of a pool address: `[POOL_SEED, authority, id as little-endian u64]`."
+      ],
+      "type": "bytes",
+      "value": "[112, 111, 111, 108]"
+    },
+    {
+      "name": "SETTLEMENT_SEED",
+      "docs": [
+        "Seed of a pool's settlement: `[SETTLEMENT_SEED, pool]`."
+      ],
+      "type": "bytes",
+      "value": "[115, 101, 116, 116, 108, 101, 109, 101, 110, 116]"
+    },
+    {
+      "name": "VAULT_SEED",
+      "docs": [
+        "Seed of a pool's vault token account: `[VAULT_SEED, pool]`."
+      ],
+      "type": "bytes",
+      "value": "[118, 97, 117, 108, 116]"
+    }
+  ]
+}
